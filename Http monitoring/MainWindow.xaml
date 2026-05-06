@@ -1,0 +1,111 @@
+﻿<Window x:Class="HttpMonitorSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:oxy="http://oxyplot.org/wpf"
+        Title="HTTP мониторинг" Height="750" Width="1000">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="280"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Левая панель: Сервер -->
+            <StackPanel Grid.Column="0" Margin="10">
+                <TextBlock Text="HTTP Сервер" FontWeight="Bold" FontSize="16"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,5">
+                    <TextBlock Text="Порт:" VerticalAlignment="Center"/>
+                    <TextBox x:Name="ServerPortTextBox" Text="8080" Width="60" Margin="5,0"/>
+                    <Button x:Name="StartServerButton" Content="Запустить сервер" Click="StartServer_Click"/>
+                </StackPanel>
+
+                <TextBlock Text="Логи сервера" FontWeight="Bold" Margin="0,10,0,0"/>
+                <TextBox x:Name="ServerLogTextBox" Height="120" TextWrapping="Wrap" IsReadOnly="True"/>
+
+                <TextBlock Text="Статистика" FontWeight="Bold" Margin="0,10,0,0"/>
+                <TextBlock x:Name="StatsTextBlock" Text="GET: 0 | POST: 0" Margin="0,5"/>
+
+                <!-- Фильтрация логов -->
+                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,5" Padding="5">
+                    <StackPanel>
+                        <TextBlock Text="Фильтрация логов" FontWeight="Bold" Margin="0,0,0,5"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,5">
+                            <TextBlock Text="Тип запроса:" VerticalAlignment="Center" Width="100"/>
+                            <ComboBox x:Name="LogTypeFilterComboBox" Width="120" Margin="5,0">
+                                <ComboBoxItem Content="Все" IsSelected="True"/>
+                                <ComboBoxItem Content="GET"/>
+                                <ComboBoxItem Content="POST"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,5">
+                            <TextBlock Text="Статус ответа:" VerticalAlignment="Center" Width="100"/>
+                            <ComboBox x:Name="LogStatusFilterComboBox" Width="120" Margin="5,0">
+                                <ComboBoxItem Content="Все" IsSelected="True"/>
+                                <ComboBoxItem Content="200 (OK)"/>
+                                <ComboBoxItem Content="201 (Created)"/>
+                                <ComboBoxItem Content="400 (Bad Request)"/>
+                                <ComboBoxItem Content="405 (Method Not Allowed)"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,5">
+                            <Button x:Name="ApplyFilterButton" Content="Применить фильтр" Click="ApplyFilter_Click" Width="120" Margin="0,0,10,0"/>
+                            <Button x:Name="ClearFilterButton" Content="Сбросить фильтр" Click="ClearFilter_Click" Width="120"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Отфильтрованные логи" FontWeight="Bold" Margin="0,5,0,0"/>
+                <TextBox x:Name="FilteredLogTextBox" Height="100" TextWrapping="Wrap" IsReadOnly="True"/>
+            </StackPanel>
+
+            <!-- Правая панель: Клиент -->
+            <StackPanel Grid.Column="1" Margin="10">
+                <TextBlock Text="HTTP Клиент" FontWeight="Bold" FontSize="16"/>
+
+                <TextBlock Text="URL:" Margin="0,5,0,0"/>
+                <TextBox x:Name="ClientUrlTextBox" Text="http://localhost:8080"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,5">
+                    <TextBlock Text="Метод:" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="ClientMethodComboBox" Width="80" Margin="5,0">
+                        <ComboBoxItem Content="GET" IsSelected="True"/>
+                        <ComboBoxItem Content="POST"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <TextBlock Text="Тело запроса (JSON):" Margin="0,5,0,0"/>
+                <TextBox x:Name="ClientBodyTextBox" Height="80" TextWrapping="Wrap"/>
+
+                <Button x:Name="SendRequestButton" Content="Отправить запрос" Click="SendRequest_Click" Margin="0,5"/>
+
+                <TextBlock Text="Ответ сервера:" FontWeight="Bold" Margin="0,10,0,0"/>
+                <TextBox x:Name="ClientResponseTextBox" Height="120" TextWrapping="Wrap" IsReadOnly="True"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Нижняя панель: График нагрузки с OxyPlot -->
+        <Border Grid.Row="1" BorderBrush="Gray" BorderThickness="0,1,0,0" Margin="10,5,10,10" Padding="10">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                    <TextBlock Text="График нагрузки" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="Период:" Margin="20,0,5,0" VerticalAlignment="Center"/>
+                    <RadioButton x:Name="MinuteRadio" Content="Минутный" GroupName="Period" IsChecked="True" Click="PeriodChanged_Click" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <RadioButton x:Name="HourRadio" Content="Часовой" GroupName="Period" Click="PeriodChanged_Click" VerticalAlignment="Center"/>
+                    <Button x:Name="RefreshGraphButton" Content="Обновить" Click="RefreshGraph_Click" Width="80" Margin="20,0,0,0"/>
+                </StackPanel>
+
+                <!-- График OxyPlot -->
+                <oxy:PlotView x:Name="PlotView" Height="200" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
